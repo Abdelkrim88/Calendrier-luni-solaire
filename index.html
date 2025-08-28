@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Calendrier Luni-Solaire</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#3498db">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Calendrier Luni-Solaire">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiQ2FsZW5kcmllciBMdW5pLVNvbGFpcmUiLCJzaG9ydF9uYW1lIjoiQ2FsZW5kcmllciIsInN0YXJ0X3VybCI6Ii8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsInRoZW1lX2NvbG9yIjoiIzM0OThkYiIsImJhY2tncm91bmRfY29sb3IiOiIjZjVmN2ZhIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjNhV1IwYUQwaU1UazJJaUJvWldsbmFIUTlJakU1TmlJZ2RtbGxkMEp2ZUQwaU1DQXdJREU1TmlBeE9UWWlJSGh0Ykc1elBTSm9kSFJ3T2k4dmQzZDNMbmN6TG05eVp5OHlNREF3TDNOMlp5SStQR05wY21Oc1pTQmplRDBpT1RnaUlHTjVQU0k1T0NJZ2NqMGlOekFpSUdacGJHdzlJaU16TkRrNFpHSWlMejQ4TDNOMlp6ND0iLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0=">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            max-width: 100%;
+            padding: 10px;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin: 0 0 15px 0;
+            font-size: 22px;
+            text-align: center;
+        }
+        
+        .info-panel {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        
+        .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 12px;
+            border-radius: 12px;
+            border-left: 4px solid #3498db;
+            min-height: 60px;
+        }
+        
+        .info-box h3 {
+            margin: 0 0 5px 0;
+            color: #34495e;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .info-box p {
+            margin: 2px 0;
+            color: #555;
+            font-size: 12px;
+            line-height: 1.3;
+        }
+        
+        .controls {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .control-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        
+        .control-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+        
+        input, select, button {
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            touch-action: manipulation;
+        }
+        
+        input[type="number"] {
+            max-width: 100px;
+        }
+        
+        input[type="date"] {
+            flex: 1;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            border: none;
+            min-height: 48px;
+            min-width: 48px;
+        }
+        
+        button:hover, button:active {
+            background: #2980b9;
+            transform: scale(0.95);
+        }
+        
+        .btn-primary {
+            background: #3498db;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+        }
+        
+        .calendar-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            padding-bottom: 20px;
+        }
+        
+        .month-box {
+            background: white;
+            border-radius: 15px;
+            padding: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .month-header {
+            text-align: center;
+            padding: 15px;
+            background: #34495e;
+            color: white;
+            margin: 0;
+        }
+        
+        .month-header.intercalaire {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .month-header.ramadan {
+            background: linear-gradient(135deg, #27ae60, #229954);
+        }
+        
+        .month-header h3 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+        }
+        
+        .month-header small {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .day-header {
+            font-weight: bold;
+            color: #2c3e50;
+            padding: 8px 4px;
+            font-size: 13px;
+        }
+        
+        .day {
+            padding: 12px 4px;
+            border: 1px solid #ecf0f1;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            margin: 1px;
+        }
+        
+        .day:active {
+            transform: scale(0.95);
+            background: #3498db !important;
+            color: white;
+        }
+        
+        .day.today {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        .day.solstice {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .day.nouvelle-lune {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        .gregorian-date {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-top: 3px;
+        }
+        
+        .day.today .gregorian-date {
+            color: #bde6ff;
+        }
+        
+        .legend {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 15px 10px 80px 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .legend h3 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+            text-align: center;
+        }
+        
+        .legend-items {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+        
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        
+        .ramadan-input {
+            background: linear-gradient(135deg, #e8f6ea, #d5edd8);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #27ae60;
+            margin-top: 12px;
+        }
+        
+        .ramadan-input h3 {
+            margin: 0 0 12px 0;
+            color: #27ae60;
+            font-size: 16px;
+        }
+        
+        .export-controls {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #f0ad4e;
+            margin-top: 12px;
+        }
+        
+        .export-controls h3 {
+            margin: 0 0 12px 0;
+            color: #d58512;
+            font-size: 16px;
+        }
+        
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .export-controls button {
+            background: #f0ad4e;
+            font-size: 14px;
+            padding: 10px;
+        }
+        
+        .export-controls button:hover {
+            background: #d58512;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 10px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .nav-btn {
+            background: #34495e;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .nav-btn:active {
+            transform: scale(0.95);
+            background: #2c3e50;
+        }
+        
+        .nav-btn.active {
+            background: #3498db;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        /* Vue mobile optimisée */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 5px;
+            }
+            
+            .calendar-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .control-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .control-row label {
+                grid-column: 1 / -1;
+            }
+            
+            .legend-items {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            .day {
+                min-height: 55px;
+                font-size: 12px;
+            }
+            
+            .button-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+        }
+        
+        /* Mode sombre automatique */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+                color: #ecf0f1;
+            }
+            
+            .header, .controls, .month-box, .legend {
+                background: #34495e;
+                color: #ecf0f1;
+            }
+            
+            .info-box {
+                background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+                border-left-color: #3498db;
+            }
+            
+            .day {
+                background: #2c3e50;
+                border-color: #34495e;
+                color: #ecf0f1;
+            }
+            
+            .day:active {
+                background: #3498db !important;
+            }
+            
+            .ramadan-input {
+                background: linear-gradient(135deg, #27ae60, #229954);
+                border-color: #27ae60;
+            }
+            
+            .export-controls {
+                background: linear-gradient(135deg, #f39c12, #d68910);
+                border-color: #f39c12;
+            }
+        }
+        
+        .install-prompt {
+            position: fixed;
+            bottom: 80px;
+            left: 10px;
+            right: 10px;
+            background: #3498db;
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(52, 152, 219, 0.3);
+            transform: translateY(100px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .install-prompt.show {
+            transform: translateY(0);
+        }
+        
+        .install-prompt button {
+            background: white;
+            color: #3498db;
+            margin: 10px 5px 0 5px;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>🌙 Calendrier Luni-Solaire</h1>
+            <div class="info-panel">
+                <div class="info-row">
+                    <div class="info-box">
+                        <h3>📅 Année actuelle</h3>
+                        <p id="current-year-info">Chargement...</p>
+                        <p id="gregorian-year-info">Chargement...</p>
+                    </div>
+                    <div class="info-box">
+                        <h3>🔄 Cycle</h3>
+                        <p id="cycle-info">Chargement...</p>
+                        <p id="next-intercalaire">Chargement...</p>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <h3>🌑 Phase lunaire</h3>
+                    <p id="moon-phase">Chargement...</p>
+                    <p id="next-new-moon">Chargement...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-row">
+                <label>Année grégorienne:</label>
+                <input type="number" id="year-input" min="622" max="2100" value="2025">
+                <button onclick="goToToday()" class="btn-primary">Aujourd'hui</button>
+            </div>
+            
+            <div class="ramadan-input">
+                <h3>🕌 Configuration Ramadan</h3>
+                <div class="control-group">
+                    <label>Début du Ramadan:</label>
+                    <input type="date" id="ramadan-start">
+                    <button onclick="setRamadanStart()" class="btn-success">Définir</button>
+                </div>
+                <span id="ramadan-status"></span>
+            </div>
+
+            <div class="export-controls">
+                <h3>📤 Export & Partage</h3>
+                <div class="button-grid">
+                    <button onclick="exportToICS()" class="btn-warning">📅 Calendar</button>
+                    <button onclick="shareCalendar()" class="btn-warning">🔗 Partager</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="calendar-display" class="calendar-container"></div>
+        
+        <div class="legend">
+            <h3>🔍 Légende</h3>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #3498db;"></div>
+                    <span>Aujourd'hui</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #f39c12;"></div>
+                    <span>Solstice d'hiver</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #9b59b6;"></div>
+                    <span>Nouvelle lune</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #e74c3c;"></div>
+                    <span>Mois intercalaire</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #27ae60;"></div>
+                    <span>Ramadan</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation mobile -->
+    <div class="bottom-nav">
+        <button class="nav-btn active" onclick="showCalendar()">📅 Calendrier</button>
+        <button class="nav-btn" onclick="showSettings()">⚙️ Réglages</button>
+        <button class="nav-btn" onclick="showInfo()">ℹ️ Infos</button>
+    </div>
+
+    <!-- Prompt d'installation -->
+    <div id="install-prompt" class="install-prompt">
+        <strong>📱 Installer l'application</strong>
+        <p>Ajoutez ce calendrier à votre écran d'accueil pour un accès rapide !</p>
+        <button onclick="installApp()">Installer</button>
+        <button onclick="hideInstallPrompt()">Plus tard</button>
+    </div>
+
+    <script>
+        const moisNoms = [
+            "Muharram", "Safar", "Rabi' al-awwal", "Rabi' al-thani",
+            "Jumada al-awwal", "Jumada al-thani", "Rajab", "Sha'ban",
+            "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah"
+        ];
+        
+        const joursSemaine = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+        
+        // Début de l'ère : 622 CE (Hégire)
+        const HEGIRE_START = new Date(622, 6, 16);
+        
+        let ramadanStartDate = null;
+        let deferredPrompt = null;
+        let currentView = 'calendar';
+        
+        // PWA Installation
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            setTimeout(() => {
+                document.getElementById('install-prompt').classList.add('show');
+            }, 3000);
+        });
+        
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    hideInstallPrompt();
+                    deferredPrompt = null;
+                });
+            }
+        }
+        
+        function hideInstallPrompt() {
+            document.getElementById('install-prompt').classList.remove('show');
+        }
+        
+        // Navigation mobile
+        function showCalendar() {
+            updateNavButtons('calendar');
+            document.querySelector('.header').style.display = 'block';
+            document.getElementById('calendar-display').style.display = 'grid';
+            document.querySelector('.legend').style.display = 'block';
+        }
+        
+        function showSettings() {
+            updateNavButtons('settings');
+            // Scroll vers les contrôles
+            document.querySelector('.controls').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function showInfo() {
+            updateNavButtons('info');
+            // Scroll vers les infos
+            document.querySelector('.header').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function updateNavButtons(active) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.nav-btn:nth-child(${active === 'calendar' ? 1 : active === 'settings' ? 2 : 3})`).classList.add('active');
+        }
+        
+        // Partage natif
+        function shareCalendar() {
+            const year = document.getElementById('year-input').value;
+            const shareData = {
+                title: 'Calendrier Luni-Solaire',
+                text: `Découvrez le calendrier luni-solaire pour l'année ${year}`,
+                url: window.location.href
+            };
+            
+            if (navigator.share) {
+                navigator.share(shareData);
+            } else {
+                // Fallback - copier le lien
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert('Lien copié dans le presse-papier !');
+                });
+            }
+        }
+        
+        // Calcul de la phase lunaire
+        function getMoonPhase(date) {
+            const synodicMonth = 29.53058867;
+            const knownNewMoon = new Date(2000, 0, 6, 18, 14);
+            const daysSince = (date - knownNewMoon) / (1000 * 60 * 60 * 24);
+            const phase = (daysSince % synodicMonth) / synodicMonth;
+            return phase;
+        }
+        
+        // Trouver la prochaine nouvelle lune
+        function getNextNewMoon(date) {
+            let testDate = new Date(date);
+            let previousPhase = getMoonPhase(testDate);
+            
+            for (let i = 0; i < 35; i++) {
+                testDate.setDate(testDate.getDate() + 1);
+                let currentPhase = getMoonPhase(testDate);
+                
+                if (previousPhase > 0.95 && currentPhase < 0.05) {
+                    return new Date(testDate);
+                }
+                previousPhase = currentPhase;
+            }
+            return null;
+        }
+        
+        // Calcul du solstice d'hiver
+        function getWinterSolstice(year) {
+            const baseDay = 21;
+            const variation = Math.sin((year - 2000) * 0.25) * 0.5;
+            const day = Math.round(baseDay + variation);
+            return new Date(year, 11, day);
+        }
+        
+        // Déterminer si une année nécessite un mois intercalaire
+        function needsIntercalaryMonth(yearNumber) {
+            const cycle = yearNumber % 19;
+            const intercalaryYears = [3, 6, 8, 11, 14, 17, 0];
+            return intercalaryYears.includes(cycle);
+        }
+        
+        // Calculer les résidus cumulés
+        function calculateResidualDays(yearNumber) {
+            const lunarYear = 354.367;
+            const solarYear = 365.242;
+            const difference = solarYear - lunarYear;
+            
+            let totalResidual = 0;
+            for (let i = 1; i <= yearNumber; i++) {
+                if (!needsIntercalaryMonth(i)) {
+                    totalResidual += difference;
+                } else {
+                    totalResidual -= (29.53 - difference);
+                }
+            }
+            
+            return totalResidual;
+        }
+        
+        // Générer le calendrier pour une année
+        function generateCalendar(gregorianYear) {
+            const calendar = [];
+            const yearsSinceHegira = gregorianYear - 622;
+            
+            const solstice = getWinterSolstice(gregorianYear - 1);
+            let yearStart = getNextNewMoon(new Date(gregorianYear - 1, 11, 10));
+            
+            if (yearStart < solstice) {
+                const nextNewMoon = getNextNewMoon(yearStart);
+                const daysBeforeSolstice = Math.floor((solstice - yearStart) / (1000 * 60 * 60 * 24));
+                const daysAfterSolstice = Math.floor((nextNewMoon - solstice) / (1000 * 60 * 60 * 24));
+                
+                if (daysBeforeSolstice > daysAfterSolstice) {
+                    yearStart = nextNewMoon;
+                }
+            }
+            
+            let currentDate = new Date(yearStart);
+            const hasIntercalary = needsIntercalaryMonth(yearsSinceHegira);
+            const residual = calculateResidualDays(yearsSinceHegira);
+            const needsExtraIntercalary = Math.abs(residual) > 29.53;
+            
+            for (let monthIndex = 0; monthIndex < 12; monthIndex++) {
+                const monthStart = new Date(currentDate);
+                const nextMonth = getNextNewMoon(currentDate);
+                
+                const month = {
+                    name: moisNoms[monthIndex],
+                    startDate: monthStart,
+                    endDate: nextMonth ? new Date(nextMonth.getTime() - 1) : null,
+                    isIntercalary: false,
+                    isRamadan: monthIndex === 8,
+                    days: []
+                };
+                
+                if (month.isRamadan && ramadanStartDate) {
+                    month.startDate = new Date(ramadanStartDate);
+                    const endDate = new Date(ramadanStartDate);
+                    endDate.setDate(endDate.getDate() + 29);
+                    month.endDate = endDate;
+                }
+                
+                let dayDate = new Date(month.startDate);
+                while (!month.endDate || dayDate <= month.endDate) {
+                    month.days.push({
+                        date: new Date(dayDate),
+                        dayNumber: month.days.length + 1,
+                        isNewMoon: month.days.length === 0,
+                        isSolstice: Math.abs(dayDate - solstice) < 1000 * 60 * 60 * 24
+                    });
+                    
+                    dayDate.setDate(dayDate.getDate() + 1);
+                    if (month.days.length >= 30) break;
+                }
+                
+                calendar.push(month);
+                
+                if (monthIndex === 5 && hasIntercalary) {
+                    const intercalaryStart = nextMonth;
+                    const intercalaryEnd = getNextNewMoon(intercalaryStart);
+                    
+                    const intercalaryMonth = {
+                        name: "Al-Haram (Intercalaire)",
+                        startDate: intercalaryStart,
+                        endDate: intercalaryEnd ? new Date(intercalaryEnd.getTime() - 1) : null,
+                        isIntercalary: true,
+                        isRamadan: false,
+                        days: []
+                    };
+                    
+                    let intDayDate = new Date(intercalaryStart);
+                    while (!intercalaryEnd || intDayDate < intercalaryEnd) {
+                        intercalaryMonth.days.push({
+                            date: new Date(intDayDate),
+                            dayNumber: intercalaryMonth.days.length + 1,
+                            isNewMoon: intercalaryMonth.days.length === 0
+                        });
+                        
+                        intDayDate.setDate(intDayDate.getDate() + 1);
+                        if (intercalaryMonth.days.length >= 30) break;
+                    }
+                    
+                    calendar.push(intercalaryMonth);
+                    currentDate = intercalaryEnd || intDayDate;
+                } else {
+                    currentDate = nextMonth || dayDate;
+                }
+            }
+            
+            if (needsExtraIntercalary && !hasIntercalary) {
+                const lastMonth = calendar[calendar.length - 1];
+                const extraIntercalaryStart = new Date(lastMonth.endDate);
+                extraIntercalaryStart.setDate(extraIntercalaryStart.getDate() + 1);
+                
+                const extraIntercalaryMonth = {
+                    name: "Al-Haram (Résiduel)",
+                    startDate: extraIntercalaryStart,
+                    endDate: null,
+                    isIntercalary: true,
+                    isRamadan: false,
+                    days: []
+                };
+                
+                for (let i = 0; i < 29; i++) {
+                    const dayDate = new Date(extraIntercalaryStart);
+                    dayDate.setDate(dayDate.getDate() + i);
+                    extraIntercalaryMonth.days.push({
+                        date: dayDate,
+                        dayNumber: i + 1,
+                        isNewMoon: i === 0
+                    });
+                }
+                
+                calendar.push(extraIntercalaryMonth);
+            }
+            
+            return calendar;
+        }
+        
+        // Afficher le calendrier
+        function displayCalendar(calendar) {
+            const container = document.getElementById('calendar-display');
+            container.innerHTML = '';
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            calendar.forEach(month => {
+                const monthBox = document.createElement('div');
+                monthBox.className = 'month-box';
+                
+                const headerClass = month.isIntercalary ? 'month-header intercalaire' : 
+                                   month.isRamadan ? 'month-header ramadan' : 'month-header';
+                
+                const monthHeader = document.createElement('div');
+                monthHeader.className = headerClass;
+                monthHeader.innerHTML = `
+                    <h3>${month.name}</h3>
+                    <small>${month.startDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</small>
+                `;
+                monthBox.appendChild(monthHeader);
+                
+                const daysGrid = document.createElement('div');
+                daysGrid.className = 'days-grid';
+                
+                joursSemaine.forEach(jour => {
+                    const dayHeader = document.createElement('div');
+                    dayHeader.className = 'day-header';
+                    dayHeader.textContent = jour;
+                    daysGrid.appendChild(dayHeader);
+                });
+                
+                const firstDayOfWeek = month.startDate.getDay();
+                for (let i = 0; i < firstDayOfWeek; i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.className = 'day';
+                    daysGrid.appendChild(emptyDay);
+                }
+                
+                month.days.forEach(day => {
+                    const dayDiv = document.createElement('div');
+                    dayDiv.className = 'day';
+                    
+                    const dayTime = new Date(day.date);
+                    dayTime.setHours(0, 0, 0, 0);
+                    
+                    if (dayTime.getTime() === today.getTime()) {
+                        dayDiv.classList.add('today');
+                    }
+                    if (day.isSolstice) {
+                        dayDiv.classList.add('solstice');
+                    }
+                    if (day.isNewMoon) {
+                        dayDiv.classList.add('nouvelle-lune');
+                    }
+                    
+                    dayDiv.innerHTML = `
+                        <strong>${day.dayNumber}</strong>
+                        <span class="gregorian-date">${day.date.getDate()}/${day.date.getMonth() + 1}</span>
+                    `;
+                    
+                    // Ajouter vibration tactile
+                    dayDiv.addEventListener('touchstart', () => {
+                        if (navigator.vibrate) {
+                            navigator.vibrate(50);
+                        }
+                    });
+                    
+                    daysGrid.appendChild(dayDiv);
+                });
+                
+                monthBox.appendChild(daysGrid);
+                container.appendChild(monthBox);
+            });
+        }
+        
+        // Mise à jour des informations
+        function updateInfo(gregorianYear) {
+            const yearsSinceHegira = gregorianYear - 622;
+            document.getElementById('current-year-info').textContent = `Année ${yearsSinceHegira} de l'Hégire`;
+            document.getElementById('gregorian-year-info').textContent = `${gregorianYear} CE`;
+            
+            const cycle = yearsSinceHegira % 19;
+            const nextIntercalaryYears = [3, 6, 8, 11, 14, 17, 0];
+            const nextIntercalary = nextIntercalaryYears.find(y => y > cycle) || nextIntercalaryYears[0];
+            const yearsUntil = nextIntercalary > cycle ? nextIntercalary - cycle : 19 - cycle + nextIntercalary;
+            
+            document.getElementById('cycle-info').textContent = `Année ${cycle} du cycle de 19 ans`;
+            document.getElementById('next-intercalaire').textContent = `Prochain dans ${yearsUntil} an(s)`;
+            
+            const today = new Date();
+            const phase = getMoonPhase(today);
+            const phasePercent = Math.round(phase * 100);
+            let phaseText = '';
+            let phaseEmoji = '';
+            
+            if (phase < 0.05) {
+                phaseText = 'Nouvelle lune';
+                phaseEmoji = '🌑';
+            } else if (phase < 0.25) {
+                phaseText = 'Premier croissant';
+                phaseEmoji = '🌒';
+            } else if (phase < 0.45) {
+                phaseText = 'Premier quartier';
+                phaseEmoji = '🌓';
+            } else if (phase < 0.55) {
+                phaseText = 'Pleine lune';
+                phaseEmoji = '🌕';
+            } else if (phase < 0.75) {
+                phaseText = 'Dernier quartier';
+                phaseEmoji = '🌗';
+            } else {
+                phaseText = 'Dernier croissant';
+                phaseEmoji = '🌘';
+            }
+            
+            document.getElementById('moon-phase').textContent = `${phaseEmoji} ${phaseText} (${phasePercent}%)`;
+            
+            const nextNewMoon = getNextNewMoon(today);
+            if (nextNewMoon) {
+                const daysUntil = Math.ceil((nextNewMoon - today) / (1000 * 60 * 60 * 24));
+                document.getElementById('next-new-moon').textContent = `Prochaine nouvelle lune dans ${daysUntil} jour(s)`;
+            }
+        }
+        
+        // Définir le début du Ramadan manuellement
+        function setRamadanStart() {
+            const input = document.getElementById('ramadan-start').value;
+            if (input) {
+                ramadanStartDate = new Date(input);
+                document.getElementById('ramadan-status').textContent = 
+                    `✓ Ramadan défini au ${ramadanStartDate.toLocaleDateString('fr-FR')}`;
+                updateCalendar();
+                
+                // Vibration de confirmation
+                if (navigator.vibrate) {
+                    navigator.vibrate([100, 50, 100]);
+                }
+            }
+        }
+        
+        // Mettre à jour le calendrier
+        function updateCalendar() {
+            const year = parseInt(document.getElementById('year-input').value);
+            const calendar = generateCalendar(year);
+            displayCalendar(calendar);
+            updateInfo(year);
+        }
+        
+        // Aller à aujourd'hui
+        function goToToday() {
+            const currentYear = new Date().getFullYear();
+            document.getElementById('year-input').value = currentYear;
+            updateCalendar();
+            
+            // Scroll vers le mois actuel
+            setTimeout(() => {
+                const todayElement = document.querySelector('.day.today');
+                if (todayElement) {
+                    todayElement.closest('.month-box').scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'center' 
+                    });
+                }
+            }, 500);
+        }
+        
+        // Export vers calendrier
+        function exportToICS() {
+            const year = parseInt(document.getElementById('year-input').value);
+            const calendar = generateCalendar(year);
+            let icsContent = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:Calendrier-Luni-Solaire\nCALSCALE:GREGORIAN\n";
+            
+            calendar.forEach(month => {
+                const startDate = month.startDate;
+                const dateStr = startDate.toISOString().replace(/[-:]/g, '').split('T')[0];
+                
+                icsContent += `BEGIN:VEVENT\n`;
+                icsContent += `DTSTART;VALUE=DATE:${dateStr}\n`;
+                icsContent += `SUMMARY:🌙 ${month.name}\n`;
+                icsContent += `DESCRIPTION:Début du mois ${month.name} du calendrier luni-solaire\n`;
+                icsContent += `UID:${month.name}-${year}@calendrier-luni-solaire\n`;
+                icsContent += `END:VEVENT\n`;
+            });
+            
+            icsContent += "END:VCALENDAR";
+            
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `calendrier-luni-solaire-${year}.ics`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+            
+            // Notification de succès
+            if (navigator.vibrate) {
+                navigator.vibrate([200, 100, 200]);
+            }
+            alert('📅 Fichier calendrier téléchargé !');
+        }
+        
+        // Gestion des gestes touch
+        let startY = 0;
+        let currentY = 0;
+        
+        document.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+        }, { passive: true });
+        
+        document.addEventListener('touchmove', (e) => {
+            currentY = e.touches[0].clientY;
+        }, { passive: true });
+        
+        document.addEventListener('touchend', (e) => {
+            const diffY = startY - currentY;
+            
+            // Swipe vers le haut pour aller à l'année suivante
+            if (diffY > 100) {
+                const yearInput = document.getElementById('year-input');
+                yearInput.value = parseInt(yearInput.value) + 1;
+                updateCalendar();
+            }
+            
+            // Swipe vers le bas pour aller à l'année précédente
+            if (diffY < -100) {
+                const yearInput = document.getElementById('year-input');
+                yearInput.value = parseInt(yearInput.value) - 1;
+                updateCalendar();
+            }
+        }, { passive: true });
+        
+        // Écouter les changements d'année
+        document.getElementById('year-input').addEventListener('input', () => {
+            clearTimeout(window.yearUpdateTimeout);
+            window.yearUpdateTimeout = setTimeout(updateCalendar, 500);
+        });
+        
+        // Notifications (si supportées)
+        function requestNotificationPermission() {
+            if ('Notification' in window && 'serviceWorker' in navigator) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        scheduleNotifications();
+                    }
+                });
+            }
+        }
+        
+        function scheduleNotifications() {
+            const today = new Date();
+            const nextNewMoon = getNextNewMoon(today);
+            
+            if (nextNewMoon) {
+                const timeUntil = nextNewMoon.getTime() - today.getTime();
+                
+                // Notification 1 jour avant la nouvelle lune
+                if (timeUntil > 24 * 60 * 60 * 1000) {
+                    setTimeout(() => {
+                        new Notification('🌑 Nouvelle lune demain', {
+                            body: 'La nouvelle lune aura lieu demain selon le calendrier luni-solaire',
+                            icon: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTk2IiBoZWlnaHQ9IjE5NiIgdmlld0JveD0iMCAwIDE5NiAxOTYiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iOTgiIGN5PSI5OCIgcj0iNzAiIGZpbGw9IiMzNDk4ZGIiLz48L3N2Zz4='
+                        });
+                    }, timeUntil - 24 * 60 * 60 * 1000);
+                }
+            }
+        }
+        
+        // Service Worker pour PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `
+                    const CACHE_NAME = 'calendrier-luni-solaire-v1';
+                    
+                    self.addEventListener('install', (event) => {
+                        event.waitUntil(
+                            caches.open(CACHE_NAME).then((cache) => {
+                                return cache.addAll(['/']);
+                            })
+                        );
+                    });
+                    
+                    self.addEventListener('fetch', (event) => {
+                        event.respondWith(
+                            caches.match(event.request).then((response) => {
+                                return response || fetch(event.request);
+                            })
+                        );
+                    });
+                `;
+                
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                
+                navigator.serviceWorker.register(swUrl).then(() => {
+                    console.log('Service Worker enregistré');
+                });
+            });
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            goToToday();
+            
+            // Demander permission pour les notifications après 5 secondes
+            setTimeout(() => {
+                requestNotificationPermission();
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
